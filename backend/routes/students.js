@@ -17,10 +17,23 @@ async function seedIfEmpty() {
   ]);
 }
 
-seedIfEmpty();
+
+
 
 router.get("/", async (req, res) => {
-  res.json(await Student.find());
+  try {
+    await seedIfEmpty();
+
+    const students = await Student.find();
+
+    res.json(students);
+  } catch (error) {
+    console.error("Error fetching students:", error.message);
+
+    res.status(500).json({
+      error: "Failed to fetch students"
+    });
+  }
 });
 
 router.get("/:id", async (req, res) => {

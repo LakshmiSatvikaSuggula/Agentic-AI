@@ -1,7 +1,7 @@
 import express from "express";
 import Job from "../models/Job.js";
 import Student from "../models/Student.js";
-import { parseJobDescription } from "../utils/jdParser.js";
+import { analyzeJobDescription } from "../utils/geminiService.js";
 import { checkEligibilityForAll } from "../utils/eligibilityChecker.js";
 import { rankStudentsForJob } from "../utils/matchingEngine.js";
 
@@ -18,24 +18,46 @@ router.get("/:id", async (req, res) => {
 });
 
 router.post("/", async (req, res) => {
-  const { companyName, role, description } = req.body;
-  if (!companyName || !role || !description) {
-    return res.status(400).json({ error: "companyName, role, and description are required" });
+  try {
+    const { companyName, role, description } = req.body;
+
+    if (!companyName || !role || !description) {
+      return res.status(400).json({
+        error: "companyName, role, and description are required"
+      });
+    }
+
+    // Analyze job description using Gemini AI
+    const extracted = await analyzeJobDescription(description);
+
+    // Save AI-extracted requirements to MongoDB
+    const job = await Job.create({
+      companyName,
+      role,
+      description,
+      minCgpa: extracted.minCgpa,
+      maxBacklogs: extracted.maxBacklogs,
+      eligibleBranches: extracted.eligibleBranches,
+      requiredSkills: extracted.requiredSkills,
+      skillWeights: extracted.skillWeights,
+      graduationYear: extracted.graduationYear,
+      selectionProcess: extracted.selectionProcess,
+      
+    });
+
+    res.status(201).json({
+      message: "Job created successfully using Gemini AI",
+      job,
+      aiAnalysis: extracted
+    });
+
+  } catch (error) {
+    console.error("Job creation error:", error.message);
+
+    res.status(500).json({
+      error: "Failed to create job using Gemini AI"
+    });
   }
-
-  const extracted = parseJobDescription(description);
-
-  const job = await Job.create({
-    companyName,
-    role,
-    description,
-    minCgpa: extracted.minCgpa,
-    maxBacklogs: extracted.maxBacklogs,
-    eligibleBranches: extracted.eligibleBranches,
-    requiredSkills: extracted.requiredSkills
-  });
-
-  res.status(201).json(job);
 });
 
 router.get("/:id/eligibility", async (req, res) => {

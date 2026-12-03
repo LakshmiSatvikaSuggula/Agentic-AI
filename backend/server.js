@@ -7,6 +7,7 @@ import studentRoutes from "./routes/students.js";
 import jobRoutes from "./routes/jobs.js";
 import interviewRoutes from "./routes/interviews.js";
 import dashboardRoutes from "./routes/dashboard.js";
+import jdRoutes from "./routes/jd.js";
 
 const app = express();
 
@@ -19,6 +20,8 @@ app.get("/api/health", (req, res) => {
     service: "placement-agent-backend",
   });
 });
+
+app.use("/api/jd", jdRoutes);
 
 app.use(async (req, res, next) => {
   try {
@@ -36,5 +39,14 @@ app.use("/api/students", studentRoutes);
 app.use("/api/jobs", jobRoutes);
 app.use("/api/interviews", interviewRoutes);
 app.use("/api/dashboard", dashboardRoutes);
+
+
+const PORT = process.env.PORT || 5000;
+
+if (process.env.NODE_ENV !== "production") {
+  app.listen(PORT, () => {
+    console.log(`Server running on http://localhost:${PORT}`);
+  });
+}
 
 export default app;
