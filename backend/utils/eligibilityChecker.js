@@ -2,7 +2,9 @@ export function checkEligibility(student, job) {
   const reasons = [];
 
   if (job.minCgpa !== null && job.minCgpa !== undefined) {
-    if (student.cgpa < job.minCgpa) {
+    if (student.cgpa === null || student.cgpa === undefined) {
+      reasons.push(`CGPA is missing; this role requires at least ${job.minCgpa}`);
+    } else if (student.cgpa < job.minCgpa) {
       reasons.push(`CGPA ${student.cgpa} is below required ${job.minCgpa}`);
     }
   }
