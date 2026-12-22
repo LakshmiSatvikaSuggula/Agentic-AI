@@ -3,7 +3,7 @@ const BASE = "/api";
 
 async function request(path, options = {}) {
   const res = await fetch(`${BASE}${path}`, {
-    headers: { "Content-Type": "application/json" },
+    headers: { "Content-Type": "application/json", Authorization: `Bearer ${sessionStorage.getItem("token")}` },
     ...options,
   });
 
@@ -12,6 +12,11 @@ async function request(path, options = {}) {
     data = await res.json();
   } catch {
     // no body
+  }
+
+  if (res.status === 401) {
+    sessionStorage.removeItem("token");
+    window.location.reload();
   }
 
   if (!res.ok) {
@@ -40,6 +45,11 @@ export const api = {
     request("/jobs", { method: "POST", body: JSON.stringify(body) }),
   getJobEligibility: (id) => request(`/jobs/${id}/eligibility`),
   getJobMatches: (id) => request(`/jobs/${id}/matches`),
+
+  // Agent
+  approveJob: (id, body) => request(`/jobs/${id}/approve`, { method: "PATCH", body: JSON.stringify(body) }),
+  agentPlan: (body) => request("/agent/plan", { method: "POST", body: JSON.stringify(body) }),
+  agentApprove: (plan) => request("/agent/approve", { method: "POST", body: JSON.stringify({ plan }) }),
 
   // Interviews
   getInterviews: () => request("/interviews"),

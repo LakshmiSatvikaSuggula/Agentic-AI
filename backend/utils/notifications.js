@@ -8,9 +8,6 @@ const transporter = nodemailer.createTransport({
   auth: {
     user: process.env.GMAIL_USER,
     pass: process.env.GMAIL_APP_PASSWORD
-  },
-  tls: {
-    rejectUnauthorized: false
   }
 });
 
@@ -92,8 +89,8 @@ export async function sendInterviewReminders(interview) {
   }
 
   return sent;
-  
 }
+
 export function buildSelectionMessage(interview) {
   return (
     `Congratulations ${interview.studentName}! You have been SELECTED ` +

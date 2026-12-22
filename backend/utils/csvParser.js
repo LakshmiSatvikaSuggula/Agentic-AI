@@ -51,6 +51,7 @@ export function parseStudentsCsv(csvText) {
       rollNo: record.rollNo.trim(),
       branch: (record.branch || "").trim(),
       cgpa,
+      graduationYear: parseInt(record.graduationYear, 10) || undefined,
       activeBacklogs,
       skills,
       email: record.email.trim()

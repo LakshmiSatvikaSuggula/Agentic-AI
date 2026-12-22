@@ -1,4 +1,3 @@
-
 const skillAliases = {
   "dsa": "data structures",
   "data structures and algorithms": "data structures",
@@ -15,7 +14,7 @@ function normalizeSkill(skill) {
 }
 
 export function scoreStudentMatch(student, job) {
-  const required = (job.requiredSkills || []).map(normalizeSkill);
+  const required = [...new Set((job.requiredSkills || []).map(normalizeSkill))];
 
   const studentSkills = (student.skills || []).map(normalizeSkill);
 
@@ -87,10 +86,7 @@ export function scoreStudentMatch(student, job) {
 }
 
 // Ranks students by weighted skill match percentage.
-
-// Ranks students by weighted skill match percentage.
 // If scores are equal, higher CGPA gets priority.
-
 export function rankStudentsForJob(students, job) {
   const ranked = students
     .map((student, index) => ({
@@ -141,4 +137,3 @@ export function rankStudentsForJob(students, job) {
     };
   });
 }
-

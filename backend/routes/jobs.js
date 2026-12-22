@@ -42,7 +42,7 @@ router.post("/", async (req, res) => {
       skillWeights: extracted.skillWeights,
       graduationYear: extracted.graduationYear,
       selectionProcess: extracted.selectionProcess,
-      
+      status: "review"
     });
 
     res.status(201).json({
@@ -84,7 +84,7 @@ router.get("/:id/matches", async (req, res) => {
   const students = await Student.find();
   const eligibility = checkEligibilityForAll(students, job);
 
-  const eligibleStudents = students.filter((s) =>
+  const eligibleStudents = students.filter((s) => s.placementStatus !== "placed" &&
     eligibility.find((e) => e.studentId.toString() === s._id.toString() && e.eligible)
   );
 
@@ -99,5 +99,14 @@ router.get("/:id/matches", async (req, res) => {
   });
 });
 
+// Officer corrects the AI output, then approves.
+router.patch("/:id/approve", async (req, res) => {
+  const fields = ["minCgpa", "maxBacklogs", "eligibleBranches", "requiredSkills", "skillWeights", "graduationYear"];
+  const updates = Object.fromEntries(fields.filter((f) => f in req.body).map((f) => [f, req.body[f]]));
+  const job = await Job.findByIdAndUpdate(req.params.id, { ...updates, status: "open" },
+    { returnDocument: "after", runValidators: true });
+  if (!job) return res.status(404).json({ error: "Job not found" });
+  res.json(job);
+});
 
 export default router;

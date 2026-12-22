@@ -25,6 +25,10 @@ export function checkEligibility(student, job) {
     }
   }
 
+  if (job.graduationYear && student.graduationYear !== job.graduationYear) {
+    reasons.push(`Graduation year ${student.graduationYear ?? "missing"}; role requires ${job.graduationYear}`);
+  }
+
   return {
     studentId: student._id,
     studentName: student.name,

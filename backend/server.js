@@ -1,5 +1,8 @@
 import "dotenv/config";
 import express from "express";
+import "express-async-errors";
+import { login, requireAuth } from "./utils/auth.js";
+import agentRoutes from "./routes/agent.js";
 import cors from "cors";
 import { connectDB } from "./config/db.js";
 
@@ -21,6 +24,9 @@ app.get("/api/health", (req, res) => {
   });
 });
 
+app.post("/api/login", login);
+app.use("/api", requireAuth);
+
 app.use("/api/jd", jdRoutes);
 
 app.use(async (req, res, next) => {
@@ -39,7 +45,13 @@ app.use("/api/students", studentRoutes);
 app.use("/api/jobs", jobRoutes);
 app.use("/api/interviews", interviewRoutes);
 app.use("/api/dashboard", dashboardRoutes);
+app.use("/api/agent", agentRoutes);
 
+app.use((error, req, res, next) => {
+  console.error(error.message);
+  const status = error.status || (["CastError", "ValidationError"].includes(error.name) ? 400 : error.code === 11000 ? 409 : 500);
+  res.status(status).json({ error: status === 500 ? "Something went wrong" : error.message, conflicts: error.conflicts });
+});
 
 const PORT = process.env.PORT || 5000;
 

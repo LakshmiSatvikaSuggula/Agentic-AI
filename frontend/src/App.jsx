@@ -4,6 +4,7 @@ import Dashboard from "./pages/Dashboard";
 import Students from "./pages/Students";
 import Jobs from "./pages/Jobs";
 import Interviews from "./pages/Interviews";
+import Agent from "./pages/Agent";
 import "./App.css";
 
 export default function App() {
@@ -19,6 +20,7 @@ export default function App() {
             <NavLink to="/students">Students</NavLink>
             <NavLink to="/jobs">Jobs</NavLink>
             <NavLink to="/interviews">Interviews</NavLink>
+            <NavLink to="/agent">Agent</NavLink>
           </div>
         </nav>
 
@@ -28,6 +30,7 @@ export default function App() {
             <Route path="/students" element={<Students />} />
             <Route path="/jobs" element={<Jobs />} />
             <Route path="/interviews" element={<Interviews />} />
+            <Route path="/agent" element={<Agent />} />
           </Routes>
         </main>
       </div>

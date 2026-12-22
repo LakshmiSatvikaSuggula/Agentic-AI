@@ -17,9 +17,6 @@ async function seedIfEmpty() {
   ]);
 }
 
-
-
-
 router.get("/", async (req, res) => {
   try {
     await seedIfEmpty();
@@ -43,11 +40,11 @@ router.get("/:id", async (req, res) => {
 });
 
 router.post("/", async (req, res) => {
-  const { name, rollNo, branch, cgpa, activeBacklogs, skills, email } = req.body;
+  const { name, rollNo, branch, cgpa, activeBacklogs, skills, email, graduationYear } = req.body;
   if (!name || !rollNo || !email) {
     return res.status(400).json({ error: "name, rollNo, and email are required" });
   }
-  const student = await Student.create({ name, rollNo, branch, cgpa, activeBacklogs, skills, email });
+  const student = await Student.create({ name, rollNo, branch, cgpa, activeBacklogs, skills, email, graduationYear });
   res.status(201).json(student);
 });
 
@@ -87,7 +84,10 @@ router.post("/bulk-upload", upload.single("file"), async (req, res) => {
 });
 
 router.patch("/:id", async (req, res) => {
-  const updated = await Student.findByIdAndUpdate(req.params.id, req.body, { returnDocument: "after" });
+  const updated = await Student.findByIdAndUpdate(req.params.id,
+    Object.fromEntries(["name", "branch", "cgpa", "activeBacklogs", "skills", "email", "graduationYear"]
+      .filter((f) => f in req.body).map((f) => [f, req.body[f]])),
+    { returnDocument: "after", runValidators: true });
   if (!updated) return res.status(404).json({ error: "Student not found" });
   res.json(updated);
 });

@@ -2,7 +2,7 @@ import express from "express";
 import Interview from "../models/Interview.js";
 import Student from "../models/Student.js";
 import Job from "../models/Job.js";
-import { checkSlotConflicts } from "../utils/scheduler.js";
+import { withBookingLock, bookSlot } from "../utils/booking.js";
 import { sendInterviewReminders, sendOutcomeNotification } from "../utils/notifications.js";
 
 const router = express.Router();
@@ -24,18 +24,10 @@ router.post("/", async (req, res) => {
     return res.status(400).json({ error: "jobId, studentId, startTime, and durationMinutes are required" });
   }
 
-  const existing = await Interview.find();
-  const proposedSlot = { studentId, panelists: panelists || [], room, startTime, durationMinutes };
-
-  const { hasConflict, conflicts } = checkSlotConflicts(existing, proposedSlot);
-  if (hasConflict) {
-    return res.status(409).json({ error: "Scheduling conflict detected", conflicts });
-  }
-
-  const interview = await Interview.create({
+  const interview = await withBookingLock(() => bookSlot({
     jobId, studentId, studentName: studentName || "", panelists: panelists || [],
     room: room || "", startTime, durationMinutes
-  });
+  }));
 
   res.status(201).json(interview);
 });
@@ -50,7 +42,8 @@ router.patch("/:id", async (req, res) => {
 
   const outcomeIsNew = req.body.outcome && req.body.outcome !== existing.outcome;
 
-  const updated = await Interview.findByIdAndUpdate(req.params.id, req.body, { returnDocument: "after" });
+  const updated = await Interview.findByIdAndUpdate(req.params.id,
+    { status: req.body.status, outcome: req.body.outcome }, { returnDocument: "after", runValidators: true });
 
   let notification = null;
   let studentStatusUpdate = null;

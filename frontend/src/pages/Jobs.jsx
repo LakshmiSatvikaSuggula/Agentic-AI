@@ -47,7 +47,7 @@ export default function Jobs() {
         role: form.role.trim(),
         description: form.description.trim(),
       });
-      setJobs((prev) => [...prev, created]);
+      setJobs((prev) => [...prev, created.job]);
       setForm(emptyForm);
     } catch (e) {
       setFormError(e.data?.error || e.message);
