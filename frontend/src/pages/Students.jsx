@@ -88,9 +88,10 @@ export default function Students() {
       formData.append("file", csvFile);
 
       const res = await fetch("/api/students/bulk-upload", {
-        method: "POST",
-        body: formData
-      });
+  method: "POST",
+  headers: { Authorization: `Bearer ${sessionStorage.getItem("token")}` },
+  body: formData
+});
       const data = await res.json();
 
       if (!res.ok) {
